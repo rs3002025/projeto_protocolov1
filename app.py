@@ -1283,6 +1283,14 @@ def _portal_session():
 
 
 @app.before_request
+def restrict_protocol_duplication():
+    # A função gerencial não pertence às superfícies de autorização ou do portal.
+    if (request.endpoint == 'duplicar_protocolo' and current_user.is_authenticated
+            and not (current_user.tipo == 'admin' or current_user.is_platform_admin)):
+        abort(403)
+
+
+@app.before_request
 def validate_portal_session():
     if not current_user.is_authenticated or current_user.tipo != 'requerente':
         return None
@@ -3235,6 +3243,14 @@ def gerar_proximo_numero_protocolo():
 
     # Formata o novo número com 4 dígitos, preenchendo com zeros à esquerda
     return f'{str(novo_sequencial).zfill(4)}/{current_year}'
+
+# Fluxo administrativo isolado: não usa nem consome a sequência do cadastro comum.
+@app.route('/protocolo/<int:protocolo_id>/duplicar', methods=['GET', 'POST'])
+@login_required
+def duplicar_protocolo(protocolo_id):
+    from protocol_duplication import handle_duplication
+    return handle_duplication(protocolo_id)
+
 
 @app.route("/protocolo/novo", methods=['GET', 'POST'])
 @permission_required('create')

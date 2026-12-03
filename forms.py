@@ -75,7 +75,18 @@ class ProtocoloForm(FlaskForm):
     status = StringField('Status Inicial', default='Aberto', validators=[Optional()])
     submit = SubmitField('Salvar Protocolo')
 
-from wtforms import SelectField
+from wtforms import SelectField, RadioField, HiddenField
+
+
+class DuplicarProtocoloForm(ProtocoloForm):
+    modo = RadioField('Numeração', choices=[
+        ('novo_a', 'Manter o atual como principal'),
+        ('origem_a', 'Passar o atual para -A'),
+    ], validators=[DataRequired()], default='novo_a')
+    operacao = HiddenField(validators=[DataRequired()])
+    prazo_em = DateField('Prazo para conclusão', validators=[Optional()])
+
+
 
 class AnexoForm(FlaskForm):
     """Formulário para upload de anexos."""

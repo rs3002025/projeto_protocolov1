@@ -291,6 +291,21 @@ class Protocolo(TenantMixin, db.Model):
         return next((e for e in self.emissoes_eletronicas if e.metodo == 'conta_individual'), None)
 
 
+class DuplicacaoProtocolo(TenantMixin, db.Model):
+    """Resultado durável de uma solicitação administrativa de duplicação."""
+    __tablename__ = 'duplicacoes_protocolos'
+    __table_args__ = (db.UniqueConstraint('tenant_id', 'chave', name='uq_duplicacao_chave'),)
+    id = db.Column(ID_TYPE, primary_key=True)
+    chave = db.Column(db.String(64), nullable=False)
+    origem_id = db.Column(db.Integer, db.ForeignKey('protocolos.id'), nullable=False)
+    novo_id = db.Column(db.Integer, db.ForeignKey('protocolos.id'), nullable=False, unique=True)
+    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
+    modo = db.Column(db.String(30), nullable=False)
+    conteudo_hash = db.Column(db.String(64), nullable=False)
+    numero_origem = db.Column(db.String(80), nullable=False)
+    criado_em = db.Column(db.TIMESTAMP(timezone=True), server_default=db.func.now(), nullable=False)
+
+
 class EmissaoEletronica(TenantMixin, db.Model):
     """Evidência imutável da emissão eletrônica do requerimento/protocolo."""
     __tablename__ = 'emissoes_eletronicas'
