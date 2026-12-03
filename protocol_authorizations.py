@@ -160,7 +160,7 @@ def register_authorization_routes(app):
                 'novo_despacho', 'adicionar_despacho', 'baixar_processo', 'health'}
             if request.endpoint not in allowed:
                 return redirect(url_for('auth_list'))
-        if request.endpoint in {'auth_request', 'auth_decide', 'auth_upload'}:
+        if request.endpoint in {'auth_request', 'auth_decide', 'auth_upload', 'duplicar_protocolo'}:
             return None  # Estas rotas bloqueiam a mesma linha antes de validar a ação.
         mutation = request.method in {'POST', 'PUT', 'PATCH', 'DELETE'}
         edit_page = request.endpoint in {'editar_protocolo', 'retificar_protocolo', 'novo_despacho'}
